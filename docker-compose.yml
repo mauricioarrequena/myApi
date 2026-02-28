@@ -1,0 +1,33 @@
+services:
+  api:
+    build: .
+    container_name: myapi
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=mydb;Username=postgres;Password=postgres"
+    restart: always
+
+  db:
+    image: postgres:16
+    container_name: myapi_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mydb
+    volumes:
+      - myapi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    ports:
+      - "5433:5432"
+
+volumes:
+  myapi_pgdata:
